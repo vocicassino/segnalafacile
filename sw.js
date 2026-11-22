@@ -1,4 +1,4 @@
-const CACHE_NAME = "segnalafacile-v3.2.0-subscriptions";
+const CACHE_NAME = "segnalafacile-v3.2.1-admin-modal-scroll";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -52,11 +52,124 @@ async function injectAdminSubscriptions(response, request) {
     if (!type.includes("text/html")) return response;
 
     let html = await response.text();
+
     if (!html.includes("admin-subscriptions.js")) {
       html = html.replace(
         /<\/body>/i,
         '  <script src="./admin-subscriptions.js?v=1"></script>\n</body>'
       );
+    }
+
+    // FIX ADMIN MOBILE:
+    // la finestra Modifica Segnalazione/Luogo deve restare completamente
+    // utilizzabile anche su smartphone e con tastiera aperta.
+    if (!html.includes('id="sf-admin-modal-scroll-fix"')) {
+      const modalFix = `
+<style id="sf-admin-modal-scroll-fix">
+  /* Modali Admin: altezza sempre dentro la viewport e scroll verticale interno */
+  .modal-overlay{
+    box-sizing:border-box !important;
+    padding:
+      max(10px, env(safe-area-inset-top))
+      10px
+      max(12px, env(safe-area-inset-bottom)) !important;
+    overflow:hidden !important;
+  }
+
+  .modal-overlay .modal{
+    box-sizing:border-box !important;
+    max-height:calc(100vh - 24px) !important;
+    max-height:calc(100dvh - 24px) !important;
+    overflow-y:auto !important;
+    overflow-x:hidden !important;
+    overscroll-behavior:contain !important;
+    -webkit-overflow-scrolling:touch !important;
+    touch-action:pan-y !important;
+    scrollbar-gutter:stable;
+  }
+
+  /* La modale di modifica mantiene i pulsanti sempre raggiungibili */
+  #editModalOverlay .modal{
+    padding-bottom:0 !important;
+    scroll-padding-bottom:92px !important;
+  }
+
+  #editModalOverlay .modal > div:last-child{
+    position:sticky !important;
+    bottom:0 !important;
+    z-index:20 !important;
+    margin:18px -20px 0 !important;
+    padding:
+      12px 20px
+      max(12px, env(safe-area-inset-bottom)) !important;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(22,36,64,.90) 0%,
+        #162440 24%,
+        #162440 100%
+      ) !important;
+    border-top:1px solid rgba(255,255,255,.14) !important;
+    box-shadow:0 -10px 26px rgba(0,0,0,.26) !important;
+  }
+
+  /* Anche la mappa attività resta dentro lo schermo */
+  #activityAdminMapOverlay .modal{
+    max-height:calc(100vh - 24px) !important;
+    max-height:calc(100dvh - 24px) !important;
+  }
+
+  @media (max-width:700px){
+    .modal-overlay{
+      align-items:flex-start !important;
+      padding:
+        max(6px, env(safe-area-inset-top))
+        6px
+        max(8px, env(safe-area-inset-bottom)) !important;
+    }
+
+    .modal-overlay .modal{
+      width:100% !important;
+      max-width:100% !important;
+      max-height:calc(100vh - 12px) !important;
+      max-height:calc(100dvh - 12px) !important;
+      margin:0 auto !important;
+      padding:14px !important;
+      border-radius:14px !important;
+    }
+
+    #editModalOverlay .modal{
+      padding-bottom:0 !important;
+    }
+
+    #editModalOverlay .modal > div:last-child{
+      margin:16px -14px 0 !important;
+      padding:
+        10px 14px
+        max(10px, env(safe-area-inset-bottom)) !important;
+      gap:8px !important;
+      flex-wrap:wrap !important;
+    }
+
+    #editModalOverlay .modal > div:last-child button{
+      flex:1 1 135px !important;
+      min-height:48px !important;
+      margin:0 !important;
+    }
+
+    #editDescrizione{
+      min-height:160px !important;
+      max-height:34dvh !important;
+      resize:vertical !important;
+    }
+
+    #editPhotoPreview{
+      grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+    }
+  }
+</style>`;
+
+      html = html.replace(/<\/head>/i, `${modalFix}\n</head>`);
     }
 
     const headers = new Headers(response.headers);
