@@ -92,7 +92,20 @@
     return "";
   }
 
+  // Avviso Comune di Cassino del 04/12/2026. Vale solo nelle date elencate.
+  const CHRISTMAS_COLLECTION_2026 = Object.freeze({
+    "2026-12-24": ["plastic"],
+    "2026-12-26": ["organic"],
+    "2026-12-31": ["plastic"]
+  });
+
+  function christmasCollection2026(date) {
+    return CHRISTMAS_COLLECTION_2026[dateKey(date)];
+  }
+
   function scheduleFor(date,{includeBulky=true,ignoreHoliday=false}={}){
+    const exception=christmasCollection2026(date);
+    if(exception) return [...exception];
     if(!ignoreHoliday && holidayName(date)) return [];
     let items=[...(BASE_SCHEDULE[date.getDay()] || [])];
     if(date.getDay()===6 && state.zone==="central") items.unshift("organic");
@@ -243,7 +256,8 @@
     const today=new Date();
     const items=scheduleFor(today);
     const holiday=holidayName(today);
-    if(holiday) text.textContent=`Oggi è ${holiday}: nessuna raccolta prevista.`;
+    if(christmasCollection2026(today)) text.textContent=`Oggi, variazione: ${items.map(k=>WASTE[k].label).join(", ")}.`;
+    else if(holiday) text.textContent=`Oggi è ${holiday}: nessuna raccolta prevista.`;
     else if(!state.zone) text.textContent="Scegli la zona e scopri cosa esporre oggi.";
     else if(items.length) text.textContent=`Oggi: ${items.map(k=>WASTE[k].label).join(", ")}.`;
     else text.textContent="Oggi non è previsto alcun ritiro.";
@@ -275,6 +289,12 @@
             <button type="button" data-cr-zone="other">Altre zone</button>
             <button type="button" id="sfCrZoneInfo">ℹ️ Zone centrali</button>
           </div>
+        </article>
+
+        <article class="sf-cr-card" id="sfCrChristmasNotice">
+          <strong>Raccolta durante le feste · dicembre 2026</strong>
+          <p>24 e 31 dicembre: plastica, niente umido. Il 26 dicembre si raccoglie l'umido in tutto il Comune.</p>
+          <p><a href="https://www.comune.cassino.fr.it/it-it/novita/avvisi/2026/ambiente-verde-e-rifiuti/avviso-raccolta-differenziata-festivita-natalizie-2026-409991-1-b6bb5a71a3973d39b1ff59564ed69091" target="_blank" rel="noopener noreferrer">Avviso del Comune del 4 dicembre</a></p>
         </article>
 
         <div class="sf-cr-days">
@@ -479,6 +499,8 @@
       btn.classList.toggle("active",btn.dataset.crZone===state.zone);
     });
 
+    const christmasNotice=document.getElementById("sfCrChristmasNotice");
+    if(christmasNotice) christmasNotice.hidden=dateKey(now)>"2026-12-31";
     renderDay(now,"Today");
     renderDay(tomorrow,"Tomorrow");
     renderWeek(now);
@@ -503,7 +525,7 @@
     const waste=document.getElementById(`sfCr${prefix}Waste`);
 
     if(name) name.textContent=formatDay(date);
-    if(status) status.textContent=holiday ? "Festivo" : items.length ? (prefix==="Today"?"Raccolta":"Da esporre") : "Nessun ritiro";
+    if(status) status.textContent=christmasCollection2026(date) ? "Variazione" : holiday ? "Festivo" : items.length ? (prefix==="Today"?"Raccolta":"Da esporre") : "Nessun ritiro";
     if(waste) waste.innerHTML=wasteRows(items);
 
     if(prefix==="Tomorrow"){

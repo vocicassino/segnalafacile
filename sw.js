@@ -1,4 +1,4 @@
-const CACHE_NAME = "segnalafacile-v3.2.1-admin-modal-scroll";
+const CACHE_NAME = "segnalafacile-v3.2.2-20261204-raccolta-festivi";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -14,6 +14,7 @@ const STATIC_ASSETS = [
   "./live-enhancements.js",
   "./raccolta-integration.css",
   "./raccolta-integration.js",
+  "./raccolta-integration.js?v=311",
   "./no-coords-reports.css",
   "./no-coords-reports.js",
   "./required-location.css",
