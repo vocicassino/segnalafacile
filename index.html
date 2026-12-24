@@ -5137,7 +5137,7 @@ document.getElementById("anonimo").addEventListener("change", (e) => document.ge
 </button>
 <div id="istruzioni-ios" hidden
   style="position:fixed;inset:0;z-index:10000;background:rgba(5,10,20,.82);
-         display:flex;align-items:center;justify-content:center;padding:24px">
+         align-items:center;justify-content:center;padding:24px">
   <div style="background:#101b2e;color:#fff;border-radius:20px;padding:28px;max-width:420px;text-align:center">
     <h2 style="margin:0 0 14px">Installa SegnalaFacile</h2>
     <p style="line-height:1.6;margin:0 0 18px">
@@ -5172,11 +5172,11 @@ document.getElementById("anonimo").addEventListener("change", (e) => document.ge
         btn.hidden = true;
       });
     } else if (isIOS) {
-      ios.hidden = false;
+      ios.hidden = false; ios.style.display = 'flex';
     }
   });
   document.getElementById('chiudi-ios').addEventListener('click', function () {
-    ios.hidden = true;
+    ios.hidden = true; ios.style.display = 'none';
   });
   window.addEventListener('appinstalled', function () { btn.hidden = true; });
 })();
