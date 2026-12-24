@@ -5141,8 +5141,10 @@ document.getElementById("anonimo").addEventListener("change", (e) => document.ge
   <div style="background:#101b2e;color:#fff;border-radius:20px;padding:28px;max-width:420px;text-align:center">
     <h2 style="margin:0 0 14px">Installa SegnalaFacile</h2>
     <p style="line-height:1.6;margin:0 0 18px">
-      Tocca il pulsante <b>Condividi</b> in basso in Safari,
-      poi scegli <b>«Aggiungi alla schermata Home»</b> e conferma con <b>Aggiungi</b>.
+      <span id="testo-ios">Tocca il pulsante <b>Condividi</b> in basso in Safari,
+      poi scegli <b>«Aggiungi alla schermata Home»</b> e conferma con <b>Aggiungi</b>.</span>
+      <span id="testo-android" hidden>Tocca il menu <b>⋮</b> in alto a destra in Chrome,
+      poi scegli <b>«Installa app»</b> oppure <b>«Aggiungi a schermata Home»</b> e conferma.</span>
     </p>
     <button id="chiudi-ios"
       style="background:#f5c542;color:#0b1220;border:0;border-radius:999px;
@@ -5163,7 +5165,7 @@ document.getElementById("anonimo").addEventListener("change", (e) => document.ge
     promptEvent = e;
     btn.hidden = false;
   });
-  if (isIOS) btn.hidden = false;
+  btn.hidden = false;
   btn.addEventListener('click', function () {
     if (promptEvent) {
       promptEvent.prompt();
@@ -5171,7 +5173,9 @@ document.getElementById("anonimo").addEventListener("change", (e) => document.ge
         promptEvent = null;
         btn.hidden = true;
       });
-    } else if (isIOS) {
+    } else {
+      document.getElementById('testo-ios').hidden = !isIOS;
+      document.getElementById('testo-android').hidden = isIOS;
       ios.hidden = false; ios.style.display = 'flex';
     }
   });
